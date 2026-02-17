@@ -1,0 +1,8 @@
+![Hardware Setup](![hardware](https://github.com/user-attachments/assets/44d85d2f-2a69-401b-ad88-2bc3ecde450b)
+.jpg)
+![Wiring](![circuit](https://github.com/user-attachments/assets/aa9487b6-992b-4e6b-b1a7-9f3b7b0384b4)
+.jpg)
+![Output](![serial monitor](https://github.com/user-attachments/assets/c9878785-4dcb-485a-b7e7-e5cb1b6a0714)
+.jpg)
+![Output](![processing output](https://github.com/user-attachments/assets/825af991-514f-414f-b1d7-8bf657226216)
+.jpg)
