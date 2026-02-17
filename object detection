@@ -1,0 +1,144 @@
+#include <Stepper.h>
+
+#define STEPS 2048   // 28BYJ-48 stepper
+
+// ULN2003 pins
+Stepper motor(STEPS, 8, 10, 9, 11);
+
+// HC-SR04 pins
+#define trigPin 6
+#define echoPin 7
+
+int angle;
+long duration;
+int distance;
+
+void setup() {
+  Serial.begin(9600);
+
+  motor.setSpeed(12);
+
+  pinMode(trigPin, OUTPUT);
+  pinMode(echoPin, INPUT);
+}
+
+int getDistance() {
+  digitalWrite(trigPin, LOW);
+  delayMicroseconds(2);
+
+  digitalWrite(trigPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trigPin, LOW);
+
+  duration = pulseIn(echoPin, HIGH, 30000); // timeout
+  if (duration == 0) return 0;
+
+  return duration * 0.034 / 2;
+}
+
+void loop() {
+
+  // 0° → 180°
+  for (angle = 0; angle <= 180; angle++) {
+    motor.step(STEPS / 360);   // ~1 degree
+    distance = getDistance();
+
+    Serial.print(angle);
+    Serial.print(",");
+    Serial.print(distance);
+    Serial.println(".");
+
+    delay(25);
+  }
+
+  // 180° → 0°
+  for (angle = 180; angle >= 0; angle--) {
+    motor.step(-STEPS / 360);
+    distance = getDistance();
+
+    Serial.print(angle);
+    Serial.print(",");
+    Serial.print(distance);
+    Serial.println(".");
+
+    delay(25);
+  }
+}
+
+
+
+// Processing code
+import processing.serial.*;
+
+Serial port;
+String data = "";
+int angle = 0;
+int distance = 0;
+
+void setup() {
+  size(700, 700);
+  smooth();
+
+  // COM11 FIXED
+  port = new Serial(this, "COM11", 9600);
+  port.bufferUntil('.');
+}
+
+void draw() {
+  background(0);
+  translate(width/2, height/2);
+
+  drawRadar();
+  drawScanLine();
+  drawObject();
+}
+
+void serialEvent(Serial port) {
+  data = port.readStringUntil('.');
+  if (data != null) {
+    data = trim(data);
+    String[] values = split(data, ',');
+    if (values.length == 2) {
+      angle = int(values[0]);
+      distance = int(values[1]);
+      println("Angle:", angle, "Distance:", distance);
+    }
+  }
+}
+
+void drawRadar() {
+  stroke(0, 255, 0);
+  noFill();
+
+  for (int i = 1; i <= 4; i++) {
+    arc(0, 0, i*150, i*150, PI, TWO_PI);
+  }
+
+  for (int i = 0; i <= 180; i += 30) {
+    float x = 350 * cos(radians(i));
+    float y = -350 * sin(radians(i));
+    line(0, 0, x, y);
+  }
+}
+
+void drawScanLine() {
+  stroke(0, 255, 0);
+  strokeWeight(2);
+
+  float x = 350 * cos(radians(angle));
+  float y = -350 * sin(radians(angle));
+  line(0, 0, x, y);
+}
+
+void drawObject() {
+  if (distance > 0 && distance < 100) {
+    stroke(255, 0, 0);
+    strokeWeight(10);
+
+    float r = distance * 3;   // scaling
+    float x = r * cos(radians(angle));
+    float y = -r * sin(radians(angle));
+    point(x, y);
+  }
+}
+
